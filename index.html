@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>משנה קול</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --card:#151b2c; --card2:#1c2338; --line:#2a3350;
+    --txt:#eef2ff; --dim:#98a2c0; --accent:#7c5cff; --accent2:#22d3ee; --rec:#ff3b5c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #1d2544 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--txt); min-height:100vh; padding:16px 14px 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin:6px 0 16px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.3px}
+  h1 span{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:14px;line-height:1.5;margin:0}
+  .card{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+  /* record */
+  .recwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .recbtn{
+    width:118px;height:118px;border-radius:50%;border:0;cursor:pointer;
+    background:linear-gradient(160deg,#ff6a7f,#ff2d55);color:#fff;
+    font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+    box-shadow:0 12px 34px rgba(255,45,85,.35), inset 0 2px 0 rgba(255,255,255,.25);
+    transition:transform .12s ease, box-shadow .2s ease;
+  }
+  .recbtn:active{transform:scale(.96)}
+  .recbtn .ico{font-size:30px;line-height:1}
+  .recbtn.rec{background:linear-gradient(160deg,#3a2030,#2a1520);box-shadow:0 0 0 0 rgba(255,59,92,.6);animation:pulse 1.4s infinite}
+  .recbtn.rec .ico{color:var(--rec)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,92,.55)}70%{box-shadow:0 0 0 22px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}
+  .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:var(--txt)}
+  .timer.rec{color:var(--rec)}
+  .meter{width:100%;height:8px;background:#0d1220;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .06s linear}
+  .hint{color:var(--dim);font-size:13px;text-align:center;line-height:1.5;margin:0}
+  /* waveform */
+  .wavebox{position:relative;background:#0a0e19;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+  canvas#wave{display:block;width:100%;height:92px}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--accent2);left:0;opacity:0;box-shadow:0 0 10px var(--accent2)}
+  .nowrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+  .nowname{font-weight:700;font-size:15px}
+  .nowname small{color:var(--dim);font-weight:400;font-size:12px;display:block;margin-top:2px}
+  /* buttons */
+  .btn{
+    appearance:none;border:1px solid var(--line);background:#1a2136;color:var(--txt);
+    border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;justify-content:center;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#5b3ff0);border-color:transparent;box-shadow:0 8px 22px rgba(124,92,255,.35)}
+  .btn.ghost{background:transparent}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row.grow > *{flex:1 1 0;min-width:120px}
+  /* effects */
+  h2{font-size:15px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.4px}
+  .effects{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  @media(min-width:480px){.effects{grid-template-columns:repeat(3,1fr)}}
+  .fx{
+    background:#111728;border:1px solid var(--line);border-radius:15px;padding:11px 9px;text-align:center;
+    cursor:pointer;color:var(--txt);transition:border-color .15s, transform .1s, background .15s;
+    display:flex;flex-direction:column;gap:3px;align-items:center;min-height:86px;justify-content:center;
+  }
+  .fx:active{transform:scale(.97)}
+  .fx .e{font-size:23px;line-height:1}
+  .fx .n{font-size:14px;font-weight:700}
+  .fx .d{font-size:11px;color:var(--dim);line-height:1.25}
+  .fx.active{border-color:var(--accent);background:linear-gradient(180deg,#241f4a,#191634);box-shadow:0 0 0 1px rgba(124,92,255,.35) inset}
+  .fx:disabled{opacity:.4;cursor:not-allowed}
+  .status{font-size:13px;color:var(--dim);min-height:18px;text-align:center;margin-top:8px}
+  .status.err{color:#ff8fa3}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent2);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-left:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .locked{opacity:.5}
+  .foot{color:#5f6a88;font-size:11.5px;text-align:center;line-height:1.6;margin-top:18px}
+  .toast{position:fixed;inset-inline:16px;bottom:18px;background:#20283f;border:1px solid var(--line);color:var(--txt);
+    padding:12px 14px;border-radius:14px;font-size:13.5px;text-align:center;opacity:0;transform:translateY(12px);
+    transition:opacity .2s,transform .2s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .warn{background:#2a1c22;border:1px solid #5a2a38;color:#ffc2ce;font-size:13px;padding:10px 12px;border-radius:12px;margin-bottom:10px;line-height:1.5;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>משנה <span>קול</span></h1>
+    <p class="sub">מקליטים, בוחרים אפקט, ושומעים את עצמכם אחרת לגמרי.</p>
+  </header>
+
+  <div id="warn" class="warn"></div>
+
+  <div class="card">
+    <div class="recwrap">
+      <button id="recBtn" class="recbtn" aria-label="התחל הקלטה">
+        <span class="ico">🎙️</span>
+        <span id="recLabel">הקלט</span>
+      </button>
+      <div id="timer" class="timer">00:00</div>
+      <div class="meter"><i id="meterBar"></i></div>
+      <p class="hint" id="hint">לוחצים על הכפתור, נותנים אישור למיקרופון, מדברים, ולוחצים שוב לעצירה.</p>
+    </div>
+  </div>
+
+  <div class="card" id="playerCard" style="display:none">
+    <div class="wavebox">
+      <canvas id="wave" width="560" height="92"></canvas>
+      <div class="playhead" id="playhead"></div>
+    </div>
+    <div class="nowrow">
+      <div class="nowname"><span id="nowName">ההקלטה שלך</span><small id="nowMeta"></small></div>
+      <div class="row">
+        <button class="btn primary" id="playBtn">▶ השמע</button>
+        <button class="btn ghost" id="origBtn">🎤 המקורי</button>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="fxCard">
+    <h2>בחר אפקט</h2>
+    <div class="effects locked" id="effects"></div>
+    <div class="row grow" style="margin-top:12px">
+      <button class="btn" id="saveBtn" disabled>⬇ שמור קובץ</button>
+      <button class="btn" id="shareBtn" style="display:none" disabled>📤 שתף</button>
+      <button class="btn ghost" id="resetBtn" disabled>↺ נקה</button>
+    </div>
+  </div>
+
+  <p class="foot">
+    כל האפקטים מחושבים על ההקלטה עצמה במכשיר שלך. שום דבר לא נשלח לשום מקום.<br>
+    ההקלטה נשארת בזיכרון של הדף ונמחקת כשסוגרים אותו.
+  </p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   DSP — all effects are real sample-level processing on the
+   recorded AudioBuffer (no playback tricks, no fakes).
+   ============================================================ */
+var DSP = (function(){
+
+  function toMono(buf){
+    var ch = buf.numberOfChannels, n = buf.length, out = new Float32Array(n), c, i, d;
+    for (c = 0; c < ch; c++){
+      d = buf.getChannelData(c);
+      for (i = 0; i < n; i++) out[i] += d[i] / ch;
+    }
+    return out;
+  }
+
+  function hann(n){
+    var w = new Float32Array(n);
+    for (var i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1));
+    return w;
+  }
+
+  /* ---- FFT (iterative radix-2, in place) ---- */
+  function fft(re, im, inverse){
+    var n = re.length, i, j, k, len, ang, wRe, wIm, cRe, cIm, uRe, uIm, vRe, vIm, tRe, tIm, nRe, nIm, bit;
+    for (i = 1, j = 0; i < n; i++){
+      bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j){
+        tRe = re[i]; re[i] = re[j]; re[j] = tRe;
+        tIm = im[i]; im[i] = im[j]; im[j] = tIm;
+      }
+    }
+    for (len = 2; len <= n; len <<= 1){
+      ang = 2 * Math.PI / len * (inverse ? 1 : -1);
+      wRe = Math.cos(ang); wIm = Math.sin(ang);
+      for (i = 0; i < n; i += len){
+        cRe = 1; cIm = 0;
+        for (k = 0; k < len / 2; k++){
+          uRe = re[i + k]; uIm = im[i + k];
+          vRe = re[i + k + len / 2] * cRe - im[i + k + len / 2] * cIm;
+          vIm = re[i + k + len / 2] * cIm + im[i + k + len / 2] * cRe;
+          re[i + k] = uRe + vRe; im[i + k] = uIm + vIm;
+          re[i + k + len / 2] = uRe - vRe; im[i + k + len / 2] = uIm - vIm;
+          nRe = cRe * wRe - cIm * wIm; nIm = cRe * wIm + cIm * wRe;
+          cRe = nRe; cIm = nIm;
+        }
+      }
+    }
+    if (inverse) for (i = 0; i < n; i++){ re[i] /= n; im[i] /= n; }
+  }
+
+  /* Phase-vocoder time stretch (changes duration, keeps pitch). */
+  function timeStretch(d, factor){
+    if (Math.abs(factor - 1) < 1e-3) return Float32Array.from(d);
+    var N = 1024, hopA = N / 4, hopS = Math.max(1, Math.round(hopA * factor));
+    var win = hann(N), half = N / 2;
+    var nFrames = Math.max(1, Math.floor((d.length - N) / hopA) + 1);
+    var outLen = (nFrames - 1) * hopS + N;
+    var out = new Float32Array(outLen);
+    var prevPhase = new Float32Array(half + 1), sumPhase = new Float32Array(half + 1);
+    var re = new Float32Array(N), im = new Float32Array(N);
+    var omega = new Float32Array(half + 1);
+    var k, i, f, posA, posS, mag, phase, delta, trueFreq, ph, oi;
+    for (k = 0; k <= half; k++) omega[k] = 2 * Math.PI * k / N;
+    var started = false;
+    for (f = 0; f < nFrames; f++){
+      posA = f * hopA; posS = f * hopS;
+      for (i = 0; i < N; i++){
+        re[i] = (posA + i < d.length ? d[posA + i] : 0) * win[i];
+        im[i] = 0;
+      }
+      fft(re, im, false);
+      for (k = 0; k <= half; k++){
+        mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+        phase = Math.atan2(im[k], re[k]);
+        delta = 0;
+        if (started){
+          delta = phase - prevPhase[k] - omega[k] * hopA;
+          delta = delta - 2 * Math.PI * Math.round(delta / (2 * Math.PI));
+        }
+        prevPhase[k] = phase;
+        trueFreq = omega[k] + delta / hopA;
+        sumPhase[k] += trueFreq * hopS;
+        ph = sumPhase[k];
+        re[k] = mag * Math.cos(ph); im[k] = mag * Math.sin(ph);
+        if (k > 0 && k < half){ re[N - k] = re[k]; im[N - k] = -im[k]; }
+      }
+      started = true;
+      fft(re, im, true);
+      for (i = 0; i < N; i++){
+        oi = posS + i;
+        if (oi >= outLen) break;
+        out[oi] += re[i] * win[i];
+      }
+    }
+    /* Hann^2 windows at 75% overlap sum to a constant 1.5 */
+    for (i = 0; i < outLen; i++) out[i] /= 1.5;
+    return out;
+  }
+
+  /* Pitch shift that keeps the duration: stretch, then play the stretched
+     signal faster/slower by the same ratio. */
+  function pitchShift(d, sr, semis){
+    var p = Math.pow(2, semis / 12);
+    if (Math.abs(p - 1) < 1e-3) return Float32Array.from(d);
+    var stretched = timeStretch(d, p);
+    var shifted = resample(stretched, p);
+    var res = new Float32Array(d.length);
+    res.set(shifted.subarray(0, Math.min(shifted.length, d.length)));
+    return res;
+  }
+
+  /* Tape-style speed change: pitch and tempo move together. */
+  function resample(d, factor){
+    var n = Math.max(1, Math.floor(d.length / factor));
+    var out = new Float32Array(n);
+    for (var i = 0; i < n; i++){
+      var x = i * factor, i0 = Math.floor(x), f = x - i0;
+      var a = i0 < d.length ? d[i0] : 0;
+      var b = (i0 + 1) < d.length ? d[i0 + 1] : a;
+      out[i] = a + (b - a) * f;
+    }
+    return out;
+  }
+
+  /* RBJ biquad: type = 'lp' | 'hp' | 'bp' | 'peak' */
+  function biquad(d, sr, type, f0, Q, gainDb){
+    gainDb = gainDb || 0;
+    var w0 = 2 * Math.PI * Math.min(f0, sr * 0.49) / sr;
+    var cos = Math.cos(w0), sin = Math.sin(w0);
+    var alpha = sin / (2 * Math.max(0.05, Q));
+    var b0, b1, b2, a0, a1, a2;
+    if (type === 'lp'){ b0 = (1 - cos) / 2; b1 = 1 - cos; b2 = (1 - cos) / 2; a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha; }
+    else if (type === 'hp'){ b0 = (1 + cos) / 2; b1 = -(1 + cos); b2 = (1 + cos) / 2; a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha; }
+    else if (type === 'bp'){ b0 = alpha; b1 = 0; b2 = -alpha; a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha; }
+    else { var A = Math.pow(10, gainDb / 40); b0 = 1 + alpha * A; b1 = -2 * cos; b2 = 1 - alpha * A; a0 = 1 + alpha / A; a1 = -2 * cos; a2 = 1 - alpha / A; }
+    b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0;
+    var out = new Float32Array(d.length);
+    var x1 = 0, x2 = 0, y1 = 0, y2 = 0, x, y;
+    for (var i = 0; i < d.length; i++){
+      x = d[i];
+      y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y; out[i] = y;
+    }
+    return out;
+  }
+
+  /* Feedback delay line. */
+  function delay(d, sr, timeSec, feedback, mix){
+    var dl = Math.max(1, Math.round(timeSec * sr));
+    var line = new Float32Array(dl), out = new Float32Array(d.length), i, y;
+    for (i = 0; i < d.length; i++){
+      y = line[i % dl];
+      out[i] = d[i] * (1 - mix) + y * mix;
+      line[i % dl] = d[i] + y * feedback;
+    }
+    return out;
+  }
+
+  /* Schroeder reverb: 4 parallel combs + 2 allpasses. */
+  function reverb(d, sr, wet, decay){
+    wet = (wet === undefined) ? 0.3 : wet;
+    decay = decay || 0.8;
+    var combT = [0.0297, 0.0371, 0.0411, 0.0437], apT = [0.005, 0.0017];
+    var acc = new Float32Array(d.length), i, k, t, dl, line, idx, y;
+    for (k = 0; k < combT.length; k++){
+      t = combT[k]; dl = Math.round(t * sr); line = new Float32Array(dl); idx = 0;
+      for (i = 0; i < d.length; i++){
+        y = line[idx];
+        acc[i] += y * 0.25;
+        line[idx] = d[i] + y * decay;
+        idx = (idx + 1) % dl;
+      }
+    }
+    var sig = acc;
+    for (k = 0; k < apT.length; k++){
+      t = apT[k]; dl = Math.round(t * sr); line = new Float32Array(dl); idx = 0;
+      var o = new Float32Array(sig.length), g = 0.7, bo;
+      for (i = 0; i < sig.length; i++){
+        bo = line[idx];
+        y = -sig[i] * g + bo;
+        line[idx] = sig[i] + bo * g;
+        o[i] = y;
+        idx = (idx + 1) % dl;
+      }
+      sig = o;
+    }
+    var out = new Float32Array(d.length);
+    for (i = 0; i < d.length; i++) out[i] = d[i] * (1 - wet) + sig[i] * wet;
+    return out;
+  }
+
+  function drive(d, amount){
+    var out = new Float32Array(d.length), norm = Math.tanh(amount);
+    for (var i = 0; i < d.length; i++) out[i] = Math.tanh(d[i] * amount) / norm;
+    return out;
+  }
+
+  function crush(d, bits){
+    var lv = Math.pow(2, bits - 1), out = new Float32Array(d.length);
+    for (var i = 0; i < d.length; i++) out[i] = Math.round(d[i] * lv) / lv;
+    return out;
+  }
+
+  function ringMod(d, sr, baseFreq, depth, sweepHz, sweepDepth){
+    sweepHz = sweepHz || 0; sweepDepth = sweepDepth || 0;
+    var out = new Float32Array(d.length), ph = 0, i, t, f, m;
+    for (i = 0; i < d.length; i++){
+      t = i / sr;
+      f = baseFreq * (1 + sweepDepth * Math.sin(2 * Math.PI * sweepHz * t));
+      ph += 2 * Math.PI * f / sr;
+      m = Math.sin(ph);
+      out[i] = d[i] * ((1 - depth) + depth * m);
+    }
+    return out;
+  }
+
+  function tremolo(d, sr, rate, depth){
+    var out = new Float32Array(d.length), i, t, g;
+    for (i = 0; i < d.length; i++){
+      t = i / sr;
+      g = 1 - depth * (0.5 + 0.5 * Math.sin(2 * Math.PI * rate * t));
+      out[i] = d[i] * g;
+    }
+    return out;
+  }
+
+  function vibrato(d, sr, rate, depthMs){
+    var out = new Float32Array(d.length), maxD = depthMs / 1000 * sr, i, t, del, x, i0, f, a, b;
+    for (i = 0; i < d.length; i++){
+      t = i / sr;
+      del = maxD * (0.5 + 0.5 * Math.sin(2 * Math.PI * rate * t));
+      x = i - del;
+      i0 = Math.floor(x); f = x - i0;
+      a = (i0 >= 0 && i0 < d.length) ? d[i0] : 0;
+      b = (i0 + 1 >= 0 && i0 + 1 < d.length) ? d[i0 + 1] : a;
+      out[i] = a + (b - a) * f;
+    }
+    return out;
+  }
+
+  function mixBuffers(a, b, t){ /* t = how much of b */
+    var out = new Float32Array(a.length);
+    for (var i = 0; i < a.length; i++) out[i] = a[i] * (1 - t) + b[i] * t;
+    return out;
+  }
+
+  function addDelayed(acc, src, sr, ms, gain){
+    var off = Math.round(ms / 1000 * sr);
+    for (var i = 0; i < src.length; i++){
+      var j = i + off;
+      if (j >= acc.length) break;
+      acc[j] += src[i] * gain;
+    }
+    return acc;
+  }
+
+  function addNoise(d, level, seed){
+    seed = seed || 1234567;
+    var out = new Float32Array(d.length), s = seed, r;
+    for (var i = 0; i < d.length; i++){
+      s = (s * 1664525 + 1013904223) >>> 0;
+      r = s / 4294967296 * 2 - 1;
+      out[i] = d[i] + r * level;
+    }
+    return out;
+  }
+
+  function reverse(d){
+    var out = new Float32Array(d.length);
+    for (var i = 0, n = d.length; i < n; i++) out[i] = d[n - 1 - i];
+    return out;
+  }
+
+  function normalize(d, target){
+    target = target || 0.92;
+    var peak = 0, i, g;
+    for (i = 0; i < d.length; i++){ var a = Math.abs(d[i]); if (a > peak) peak = a; }
+    if (peak < 1e-6) return d;
+    g = Math.min(target / peak, 8);
+    for (i = 0; i < d.length; i++) d[i] *= g;
+    return d;
+  }
+
+  function fade(d, sr, ms){
+    var n = Math.min(Math.floor(sr * (ms || 8) / 1000), Math.floor(d.length / 2)), i, w;
+    for (i = 0; i < n; i++){
+      w = i / n;
+      d[i] *= w;
+      d[d.length - 1 - i] *= w;
+    }
+    return d;
+  }
+
+  function finish(d, sr){ return fade(normalize(d, 0.92), sr, 10); }
+
+  function rms(d){
+    var s = 0;
+    for (var i = 0; i < d.length; i++) s += d[i] * d[i];
+    return Math.sqrt(s / Math.max(1, d.length));
+  }
+
+  return {
+    toMono: toMono, pitchShift: pitchShift, timeStretch: timeStretch, resample: resample, biquad: biquad,
+    delay: delay, reverb: reverb, drive: drive, crush: crush, ringMod: ringMod,
+    tremolo: tremolo, vibrato: vibrato, mixBuffers: mixBuffers, addDelayed: addDelayed,
+    addNoise: addNoise, reverse: reverse, normalize: normalize, fade: fade,
+    finish: finish, rms: rms
+  };
+})();
+
+/* ============================================================
+   Effects — each one transforms the recorded samples for real
+   ============================================================ */
+var EFFECTS = [
+  {
+    id: 'robot', name: 'רובוט', emoji: '🤖', desc: 'מתכתי ומכני',
+    fn: function(d, sr){
+      var x = DSP.ringMod(d, sr, 58, 0.95);
+      x = DSP.biquad(x, sr, 'hp', 170, 0.7);
+      x = DSP.crush(x, 7);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'helium', name: 'הייליום', emoji: '🎈', desc: 'קול צפצפני וגבוה',
+    fn: function(d, sr){
+      var x = DSP.pitchShift(d, sr, 7);
+      x = DSP.biquad(x, sr, 'hp', 120, 0.7);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'giant', name: 'ענק', emoji: '👹', desc: 'עמוק, כבד ומפחיד',
+    fn: function(d, sr){
+      var x = DSP.pitchShift(d, sr, -7);
+      x = DSP.biquad(x, sr, 'lp', 3200, 0.7);
+      x = DSP.drive(x, 2.2);
+      x = DSP.reverb(x, sr, 0.14, 0.75);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'backwards', name: 'הפוך', emoji: '🔄', desc: 'מדבר אחורה',
+    fn: function(d, sr){
+      var x = DSP.reverse(d);
+      x = DSP.reverb(x, sr, 0.16, 0.76);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'monster', name: 'מפלצת הד', emoji: '👾', desc: 'הדים עמוקים ורעד',
+    fn: function(d, sr){
+      var x = DSP.pitchShift(d, sr, -3);
+      x = DSP.delay(x, sr, 0.18, 0.45, 0.5);
+      x = DSP.delay(x, sr, 0.09, 0.3, 0.35);
+      x = DSP.tremolo(x, sr, 3.2, 0.3);
+      x = DSP.drive(x, 1.4);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'alien', name: 'חייזר', emoji: '👽', desc: 'מהבהב וחוצני',
+    fn: function(d, sr){
+      var x = DSP.ringMod(d, sr, 320, 0.85, 2.4, 0.85);
+      x = DSP.vibrato(x, sr, 6, 3);
+      var bp = DSP.biquad(x, sr, 'bp', 1500, 1.4);
+      x = DSP.mixBuffers(x, bp, 0.45);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'radio', name: 'רדיו עתיק', emoji: '📻', desc: 'קול מהשנים הישנות',
+    fn: function(d, sr){
+      var x = DSP.biquad(d, sr, 'hp', 430, 0.8);
+      x = DSP.biquad(x, sr, 'lp', 3000, 0.8);
+      x = DSP.drive(x, 3.2);
+      x = DSP.crush(x, 10);
+      x = DSP.addNoise(x, 0.006, 98765);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'choir', name: 'מקהלה', emoji: '🎶', desc: 'כמה קולות ביחד',
+    fn: function(d, sr){
+      var acc = new Float32Array(d.length);
+      DSP.addDelayed(acc, DSP.vibrato(d, sr, 0.8, 1.2), sr, 0, 0.55);
+      DSP.addDelayed(acc, DSP.vibrato(d, sr, 1.1, 1.6), sr, 23, 0.45);
+      DSP.addDelayed(acc, DSP.vibrato(d, sr, 0.65, 2.0), sr, 41, 0.4);
+      DSP.addDelayed(acc, DSP.vibrato(d, sr, 1.35, 1.4), sr, 67, 0.35);
+      var x = DSP.reverb(acc, sr, 0.3, 0.8);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'slow', name: 'איטי וכבד', emoji: '🐢', desc: 'כמו סרט בהילוך איטי',
+    fn: function(d, sr){
+      var x = DSP.resample(d, 0.76);
+      x = DSP.biquad(x, sr, 'lp', 5000, 0.7);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'fast', name: 'מהיר ועצבני', emoji: '🐿️', desc: 'מדברים מהר בטירוף',
+    fn: function(d, sr){
+      var x = DSP.resample(d, 1.34);
+      x = DSP.biquad(x, sr, 'hp', 90, 0.7);
+      return DSP.finish(x, sr);
+    }
+  }
+];
+
+/* ============================================================
+   WAV export
+   ============================================================ */
+function encodeWav(data, sr){
+  var n = data.length;
+  var buf = new ArrayBuffer(44 + n * 2);
+  var v = new DataView(buf);
+  function str(off, s){ for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE');
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, n * 2, true);
+  var off = 44, s, i;
+  for (i = 0; i < n; i++){
+    s = Math.max(-1, Math.min(1, data[i]));
+    v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    off += 2;
+  }
+  return buf;
+}
+
+/* ============================================================
+   App
+   ============================================================ */
+var App = (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {};
+  var audioCtx = null, stream = null, recorder = null, chunks = [];
+  var analyser = null, meterRAF = 0, recTimer = 0, recStart = 0;
+  var MAX_SEC = 60;
+
+  var original = null;     // AudioBuffer of the raw recording
+  var mono = null;         // Float32Array of the raw recording
+  var sampleRate = 48000;
+  var current = null;      // { data, id }
+  var playing = null;      // AudioBufferSourceNode
+  var playStart = 0, playDur = 0, rafId = 0;
+
+  function init(){
+    els.recBtn = $('recBtn'); els.recLabel = $('recLabel'); els.timer = $('timer');
+    els.meterBar = $('meterBar'); els.hint = $('hint'); els.warn = $('warn');
+    els.playerCard = $('playerCard'); els.wave = $('wave'); els.playhead = $('playhead');
+    els.nowName = $('nowName'); els.nowMeta = $('nowMeta'); els.playBtn = $('playBtn');
+    els.origBtn = $('origBtn'); els.status = $('status'); els.effects = $('effects');
+    els.saveBtn = $('saveBtn'); els.shareBtn = $('shareBtn'); els.resetBtn = $('resetBtn');
+    els.toast = $('toast');
+
+    buildEffects();
+    els.recBtn.addEventListener('click', onRecClick);
+    els.playBtn.addEventListener('click', function(){
+      if (playing){ stopPlayback(); return; }
+      if (current) playData(current.data, current.id);
+    });
+    els.origBtn.addEventListener('click', function(){ if (mono) { current = { data: mono, id: 'orig' }; markActive('orig'); playData(mono, 'orig'); } });
+    els.saveBtn.addEventListener('click', saveFile);
+    els.shareBtn.addEventListener('click', shareFile);
+    els.resetBtn.addEventListener('click', reset);
+
+    if (!window.isSecureContext){
+      showWarn('הדף לא נפתח בחיבור מאובטח, ולכן הדפדפן לא ייתן גישה למיקרופון. צריך לפתוח את הקישור ב־https.');
+    } else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showWarn('הדפדפן הזה לא מאפשר הקלטה מהמיקרופון. נסו לפתוח את הקישור ב־Chrome.');
+    }
+    if (navigator.canShare && window.File){
+      try {
+        var f = new File([new Blob([new Uint8Array(4)], {type: 'audio/wav'})], 'x.wav', {type: 'audio/wav'});
+        if (navigator.canShare({files: [f]})) els.shareBtn.style.display = '';
+      } catch (e){}
+    }
+  }
+
+  function showWarn(txt){ els.warn.textContent = txt; els.warn.style.display = 'block'; }
+
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ els.toast.classList.remove('show'); }, 2600);
+  }
+
+  function buildEffects(){
+    els.effects.innerHTML = '';
+    EFFECTS.forEach(function(fx){
+      var b = document.createElement('button');
+      b.className = 'fx';
+      b.type = 'button';
+      b.dataset.id = fx.id;
+      b.innerHTML = '<span class="e">' + fx.emoji + '</span><span class="n">' + fx.name + '</span><span class="d">' + fx.desc + '</span>';
+      b.addEventListener('click', function(){ applyEffect(fx.id); });
+      els.effects.appendChild(b);
+    });
+  }
+
+  function setLocked(locked){
+    els.effects.classList.toggle('locked', locked);
+    Array.prototype.forEach.call(els.effects.children, function(b){ b.disabled = locked; });
+  }
+
+  function markActive(id){
+    Array.prototype.forEach.call(els.effects.children, function(b){
+      b.classList.toggle('active', b.dataset.id === id);
+    });
+  }
+
+  function fmtTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function ensureCtx(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  /* ---------------- recording ---------------- */
+  function pickMime(){
+    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    if (!window.MediaRecorder) return null;
+    for (var i = 0; i < list.length; i++){
+      if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
+    }
+    return '';
+  }
+
+  function onRecClick(){
+    if (recorder && recorder.state === 'recording') stopRec();
+    else startRec();
+  }
+
+  function startRec(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      setStatus('הדפדפן הזה לא מאפשר הקלטה מהמיקרופון.', true);
+      return;
+    }
+    ensureCtx();
+    setStatus('מבקש הרשאה למיקרופון...');
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    }).then(function(st){
+      stream = st;
+      try {
+        var src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        src.connect(analyser);
+      } catch (e){ analyser = null; }
+
+      var mime = pickMime();
+      try {
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (e){
+        try { recorder = new MediaRecorder(stream); } catch (e2){
+          setStatus('לא הצלחתי להתחיל הקלטה בדפדפן הזה.', true);
+          stopStream();
+          return;
+        }
+      }
+      chunks = [];
+      recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = onRecStop;
+      recorder.onerror = function(){ setStatus('משהו נשבר בהקלטה. נסו שוב.', true); stopStream(); };
+      recorder.start();
+
+      stopPlayback();
+      els.recBtn.classList.add('rec');
+      els.recLabel.textContent = 'עצור';
+      els.timer.classList.add('rec');
+      recStart = Date.now();
+      els.hint.textContent = 'מקליט... לחצו שוב כדי לעצור.';
+      setStatus('מקליט...');
+      tickTimer();
+      startMeter();
+    }).catch(function(err){
+      var name = err && err.name ? err.name : '';
+      var msg;
+      if (name === 'NotAllowedError' || name === 'SecurityError'){
+        msg = 'לא אישרתם גישה למיקרופון. לוחצים על סמל המנעול/ההגדרות ליד הכתובת, מאשרים "מיקרופון", ואז מנסים שוב.';
+      } else if (name === 'NotFoundError' || name === 'OverconstrainedError'){
+        msg = 'לא נמצא מיקרופון במכשיר.';
+      } else if (name === 'NotReadableError' || name === 'AbortError'){
+        msg = 'המיקרופון תפוס על ידי אפליקציה אחרת. סוגרים אותה ומנסים שוב.';
+      } else {
+        msg = 'לא הצלחתי לקבל גישה למיקרופון (' + (name || 'שגיאה') + ').';
+      }
+      setStatus(msg, true);
+      els.hint.textContent = 'לוחצים על הכפתור, נותנים אישור למיקרופון, מדברים, ולוחצים שוב לעצירה.';
+    });
+  }
+
+  function tickTimer(){
+    recTimer = setTimeout(function(){
+      if (!recorder || recorder.state !== 'recording') return;
+      var el = (Date.now() - recStart) / 1000;
+      els.timer.textContent = fmtTime(el);
+      if (el >= MAX_SEC){ stopRec(); toast('עצרתי אחרי ' + MAX_SEC + ' שניות.'); return; }
+      tickTimer();
+    }, 200);
+  }
+
+  function startMeter(){
+    if (!analyser) return;
+    var data = new Uint8Array(analyser.fftSize);
+    (function loop(){
+      if (!analyser || !recorder || recorder.state !== 'recording') return;
+      analyser.getByteTimeDomainData(data);
+      var peak = 0;
+      for (var i = 0; i < data.length; i++){
+        var v = Math.abs(data[i] - 128) / 128;
+        if (v > peak) peak = v;
+      }
+      els.meterBar.style.width = Math.min(100, peak * 140) + '%';
+      meterRAF = requestAnimationFrame(loop);
+    })();
+  }
+
+  function stopRec(){
+    clearTimeout(recTimer);
+    if (meterRAF) cancelAnimationFrame(meterRAF);
+    meterRAF = 0;
+    els.meterBar.style.width = '0%';
+    els.recBtn.classList.remove('rec');
+    els.recLabel.textContent = 'הקלט';
+    els.timer.classList.remove('rec');
+    els.hint.textContent = 'מעבד את ההקלטה...';
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+  }
+
+  function stopStream(){
+    if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    analyser = null;
+  }
+
+  function onRecStop(){
+    stopStream();
+    var blob = new Blob(chunks, { type: (recorder && recorder.mimeType) || 'audio/webm' });
+    chunks = [];
+    if (!blob.size){ setStatus('לא התקבל אודיו. נסו שוב.', true); els.hint.textContent = ''; return; }
+    var ctx = ensureCtx();
+    setStatus('מפענח את האודיו...');
+    blob.arrayBuffer().then(function(ab){
+      return new Promise(function(res, rej){
+        var p = ctx.decodeAudioData(ab, res, rej);
+        if (p && p.then) p.then(res, rej);
+      });
+    }).then(function(buf){
+      original = buf;
+      sampleRate = buf.sampleRate;
+      mono = DSP.toMono(buf);
+      current = { data: mono, id: 'orig' };
+      els.playerCard.style.display = '';
+      els.saveBtn.disabled = false;
+      els.resetBtn.disabled = false;
+      els.timer.textContent = fmtTime(mono.length / sampleRate);
+      els.hint.textContent = 'מוכן! בחרו אפקט למטה.';
+      setLocked(false);
+      drawWave(mono);
+      els.nowName.textContent = 'ההקלטה שלך';
+      els.nowMeta.textContent = (mono.length / sampleRate).toFixed(1) + ' שניות';
+      setStatus('');
+      markActive('orig');
+      var first = (App.lastFx && EFFECTS.some(function(f){ return f.id === App.lastFx; })) ? App.lastFx : 'robot';
+      applyEffect(first);
+    }).catch(function(e){
+      setStatus('לא הצלחתי לפענח את ההקלטה. נסו להקליט שוב.', true);
+      els.hint.textContent = '';
+    });
+  }
+
+  /* ---------------- effects ---------------- */
+  function applyEffect(id){
+    var fx = null;
+    for (var i = 0; i < EFFECTS.length; i++) if (EFFECTS[i].id === id) fx = EFFECTS[i];
+    if (!fx || !mono) return;
+    App.lastFx = id;
+    setLocked(true);
+    markActive(id);
+    setStatus('מעבד...');
+    stopPlayback();
+    setTimeout(function(){
+      var out = null;
+      try {
+        out = fx.fn(Float32Array.from(mono), sampleRate);
+      } catch (e){
+        setStatus('האפקט נכשל: ' + (e && e.message ? e.message : e), true);
+        setLocked(false);
+        return;
+      }
+      if (!out || !out.length){
+        setStatus('האפקט לא החזיר אודיו.', true);
+        setLocked(false);
+        return;
+      }
+      current = { data: out, id: id };
+      drawWave(out);
+      els.nowName.textContent = fx.emoji + ' ' + fx.name;
+      els.nowMeta.textContent = fx.desc + ' · ' + (out.length / sampleRate).toFixed(1) + ' שניות';
+      els.saveBtn.disabled = false;
+      setLocked(false);
+      setStatus('');
+      playData(out, id);
+    }, 40);
+  }
+
+  /* ---------------- playback ---------------- */
+  function playData(data, id){
+    var ctx = ensureCtx();
+    stopPlayback();
+    var buf = ctx.createBuffer(1, data.length, sampleRate);
+    if (buf.copyToChannel) buf.copyToChannel(data, 0);
+    else buf.getChannelData(0).set(data);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var g = ctx.createGain();
+    g.gain.value = 1;
+    src.connect(g); g.connect(ctx.destination);
+    src.start();
+    playing = src;
+    playStart = ctx.currentTime;
+    playDur = data.length / sampleRate;
+    els.playBtn.textContent = '■ עצור';
+    els.playhead.style.opacity = '1';
+    src.onended = function(){ if (playing === src){ playing = null; els.playBtn.textContent = '▶ השמע'; els.playhead.style.opacity = '0'; els.playhead.style.left = '0%'; } };
+    if (rafId) cancelAnimationFrame(rafId);
+    (function loop(){
+      if (!playing || playing !== src) return;
+      var t = (ctx.currentTime - playStart) / playDur;
+      if (t > 1) t = 1;
+      els.playhead.style.left = (t * 100) + '%';
+      rafId = requestAnimationFrame(loop);
+    })();
+  }
+
+  function stopPlayback(){
+    if (playing){
+      try { playing.onended = null; playing.stop(); } catch (e){}
+      playing = null;
+    }
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    if (els.playBtn) els.playBtn.textContent = '▶ השמע';
+    if (els.playhead){ els.playhead.style.opacity = '0'; els.playhead.style.left = '0%'; }
+  }
+
+  /* ---------------- waveform ---------------- */
+  function drawWave(data){
+    var c = els.wave, dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth || 560, h = 92;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#0a0e19';
+    g.fillRect(0, 0, w, h);
+    var bars = Math.max(40, Math.floor(w / 3));
+    var step = data.length / bars;
+    g.fillStyle = '#7c5cff';
+    for (var i = 0; i < bars; i++){
+      var s = Math.floor(i * step), e = Math.min(data.length, Math.floor((i + 1) * step));
+      var peak = 0;
+      for (var j = s; j < e; j += 2){ var a = Math.abs(data[j]); if (a > peak) peak = a; }
+      var bh = Math.max(1, peak * (h - 12));
+      g.fillRect(i * (w / bars) + 0.5, (h - bh) / 2, Math.max(1, (w / bars) - 1), bh);
+    }
+    g.strokeStyle = 'rgba(255,255,255,.10)';
+    g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  }
+
+  function setStatus(txt, isErr){
+    els.status.textContent = txt || '';
+    els.status.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  /* ---------------- save / share ---------------- */
+  function currentWavBlob(){
+    if (!current) return null;
+    var buf = encodeWav(current.data, sampleRate);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  function fileName(){
+    var fx = null;
+    for (var i = 0; i < EFFECTS.length; i++) if (EFFECTS[i].id === current.id) fx = EFFECTS[i];
+    return 'voice-' + (fx ? fx.id : 'original') + '.wav';
+  }
+
+  function saveFile(){
+    var blob = currentWavBlob();
+    if (!blob){ return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = fileName();
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    toast('הקובץ נשמר להורדות');
+  }
+
+  function shareFile(){
+    var blob = currentWavBlob();
+    if (!blob) return;
+    var file;
+    try { file = new File([blob], fileName(), { type: 'audio/wav' }); }
+    catch (e){ saveFile(); return; }
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })){ saveFile(); return; }
+    navigator.share({ files: [file], title: 'משנה קול' }).catch(function(err){
+      if (err && err.name === 'AbortError') return;
+      saveFile();
+    });
+  }
+
+  function reset(){
+    stopPlayback();
+    original = null; mono = null; current = null;
+    els.playerCard.style.display = 'none';
+    els.saveBtn.disabled = true; els.resetBtn.disabled = true;
+    setLocked(true);
+    els.timer.textContent = '00:00';
+    els.nowName.textContent = 'ההקלטה שלך';
+    els.nowMeta.textContent = '';
+    els.hint.textContent = 'לוחצים על הכפתור, נותנים אישור למיקרופון, מדברים, ולוחצים שוב לעצירה.';
+    setStatus('');
+    markActive('');
+  }
+
+  return {
+    init: init, applyEffect: applyEffect, drawWave: drawWave,
+    getState: function(){ return { hasRec: !!mono, sampleRate: sampleRate, current: current && current.id }; }
+  };
+})();
+
+window.__vc = {
+  DSP: DSP, EFFECTS: EFFECTS, encodeWav: encodeWav, App: App
+};
+
+document.addEventListener('DOMContentLoaded', function(){ App.init(); });
+</script>
+</body>
+</html>
