@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%99%3C/text%3E%3C/svg%3E">
 <title>משנה קול</title>
 <style>
   :root{
@@ -698,7 +699,7 @@ var App = (function(){
       return;
     }
     ensureCtx();
-    setStatus('מבקש הרשאה למיקרופון...');
+    busyStatus('מבקש הרשאה למיקרופון');
     navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
     }).then(function(st){
@@ -801,7 +802,7 @@ var App = (function(){
     chunks = [];
     if (!blob.size){ setStatus('לא התקבל אודיו. נסו שוב.', true); els.hint.textContent = ''; return; }
     var ctx = ensureCtx();
-    setStatus('מפענח את האודיו...');
+    busyStatus('מפענח את האודיו');
     blob.arrayBuffer().then(function(ab){
       return new Promise(function(res, rej){
         var p = ctx.decodeAudioData(ab, res, rej);
@@ -839,7 +840,7 @@ var App = (function(){
     App.lastFx = id;
     setLocked(true);
     markActive(id);
-    setStatus('מעבד...');
+    busyStatus('מעבד');
     stopPlayback();
     setTimeout(function(){
       var out = null;
@@ -933,6 +934,12 @@ var App = (function(){
   function setStatus(txt, isErr){
     els.status.textContent = txt || '';
     els.status.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  /* status with a spinner for work that takes a moment */
+  function busyStatus(txt){
+    els.status.className = 'status';
+    els.status.innerHTML = txt + '<span class="spinner"></span>';
   }
 
   /* ---------------- save / share ---------------- */
