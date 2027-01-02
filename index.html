@@ -556,6 +556,37 @@ var EFFECTS = [
       x = DSP.biquad(x, sr, 'hp', 90, 0.7);
       return DSP.finish(x, sr);
     }
+  },
+  {
+    id: 'underwater', name: 'מתחת למים', emoji: '🌊', desc: 'עמום ומתנודד כמו בבריכה',
+    fn: function(d, sr){
+      var x = DSP.pitchShift(d, sr, -2);
+      x = DSP.vibrato(x, sr, 4.5, 3.2);
+      x = DSP.biquad(x, sr, 'lp', 620, 1.1);
+      x = DSP.biquad(x, sr, 'hp', 70, 0.7);
+      x = DSP.reverb(x, sr, 0.22, 0.8);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'megaphone', name: 'מגפון רחוב', emoji: '📢', desc: 'הכרזה רועשת מהרחוב',
+    fn: function(d, sr){
+      var x = DSP.biquad(d, sr, 'hp', 420, 0.8);
+      x = DSP.biquad(x, sr, 'bp', 1900, 1.4);
+      x = DSP.drive(x, 3.2);
+      x = DSP.crush(x, 9);
+      return DSP.finish(x, sr);
+    }
+  },
+  {
+    id: 'ghost', name: 'רוח רפאים', emoji: '👻', desc: 'לחישה עמומה מהחלל',
+    fn: function(d, sr){
+      var x = DSP.pitchShift(d, sr, -5);
+      x = DSP.tremolo(x, sr, 3.4, 0.55);
+      x = DSP.reverb(x, sr, 0.34, 0.72);
+      x = DSP.biquad(x, sr, 'hp', 110, 0.7);
+      return DSP.finish(x, sr);
+    }
   }
 ];
 
